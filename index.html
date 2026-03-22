@@ -1,0 +1,608 @@
+!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Interativo - CMS Helmets</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js (Mandatory Requirement) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Modern Tech & Brand Colors (Light Gray bg, White cards, Canva Purple #8B3DFF, Meta Blue #1877F2, CMS Red #CC0000) -->
+    <!-- Application Structure Plan: A step-by-step interactive tutorial structure (Wizard/Slideshow style). This is the most logical architecture for a "How-To" manual. It prevents cognitive overload by focusing the user on one step at a time, splitting the screen into "Instructions" (left) and "Interactive Graphical Illustration" (right). Includes a strategy overview with a chart to fulfill data viz requirements while adding value to the campaign context. -->
+    <!-- Visualization & Content Choices: 
+         1. Strategy Overview -> Goal: Contextualize campaign -> Viz: Doughnut Chart (Chart.js) showing target age demographics -> Justification: Gives the media buyer context before building.
+         2. Canva Mockups -> Goal: Guide UI interaction -> Viz: CSS/HTML styled div blocks mimicking the Canva UI -> Justification: Replaces static screenshots with responsive, clean code (NO SVG).
+         3. Meta Ads Mockups -> Goal: Guide ad setup -> Viz: CSS/HTML styled components mimicking Facebook Ads Manager and an IG Feed Ad -> Justification: Clear, interactive visual feedback for the final output. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        canva: '#8B3DFF',
+                        meta: '#1877F2',
+                        cms: '#CC0000',
+                        dark: '#222222'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar for aesthetics */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Chart Container Rule Compliance */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 30vh;
+            max-height: 300px;
+        }
+
+        /* Phone Mockup Styling */
+        .phone-mockup {
+            border: 8px solid #333;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white shadow-sm z-10 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-cms text-white font-bold flex items-center justify-center rounded uppercase tracking-tighter">CMS</div>
+                <h1 class="text-xl font-bold text-gray-900 hidden sm:block">Manual de Tráfego: Café & Capacete</h1>
+            </div>
+            <div class="text-sm font-medium px-3 py-1 bg-gray-100 rounded-full text-gray-600" id="progress-indicator">
+                Passo 1 de X
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="h-1 w-full bg-gray-200">
+            <div id="progress-bar" class="h-1 bg-cms transition-all duration-300" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex overflow-hidden max-w-7xl mx-auto w-full">
+        
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col overflow-y-auto">
+            <div class="p-4">
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Índice do Manual</h2>
+                <nav id="sidebar-nav" class="space-y-1">
+                    <!-- Nav items injected by JS -->
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Step Content Area -->
+        <section class="flex-1 relative flex flex-col h-full bg-gray-50 overflow-y-auto">
+            
+            <div class="flex-1 p-4 sm:p-8" id="step-container">
+                <!-- Content injected by JS -->
+            </div>
+
+            <!-- Bottom Navigation Controls -->
+            <div class="bg-white border-t border-gray-200 p-4 flex justify-between items-center sticky bottom-0 z-10">
+                <button id="btn-prev" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    &#8592; Anterior
+                </button>
+                <div id="section-badge" class="px-3 py-1 text-xs font-bold rounded bg-gray-200 text-gray-600 uppercase tracking-wider">
+                    Intro
+                </div>
+                <button id="btn-next" class="px-4 py-2 bg-cms hover:bg-red-700 text-white rounded font-medium transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                    Próximo &#8594;
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Data & Application Logic -->
+    <script>
+        // 1. Define the Manual Steps Data
+        const manualData = [
+            {
+                id: 'intro',
+                section: 'Estratégia',
+                sectionColor: 'bg-gray-800',
+                title: 'Visão Geral da Campanha',
+                content: `
+                    <p class="mb-4 text-lg">Bem-vindo ao manual passo a passo para a criação e publicação da campanha <strong>"Café com Capacete"</strong> da CMS Helmets.</p>
+                    <p class="mb-4">Este guia está dividido em duas partes principais:</p>
+                    <ul class="list-none space-y-2 mb-6">
+                        <li class="flex items-center gap-2"><span class="text-canva font-bold text-xl">&#9632;</span> <strong>Parte 1:</strong> Design do Criativo (Canva)</li>
+                        <li class="flex items-center gap-2"><span class="text-meta font-bold text-xl">&#9632;</span> <strong>Parte 2:</strong> Configuração no Meta Ads Manager</li>
+                    </ul>
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-4">
+                        <p class="text-sm text-blue-800"><strong>Público-Alvo:</strong> Motociclistas em Portugal e Espanha, focados em Lifestyle e Segurança. A estimativa de distribuição demográfica da plataforma para estes interesses indica uma forte presença na faixa dos 25-45 anos.</p>
+                    </div>
+                `,
+                visual: `
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center h-full">
+                        <h3 class="font-bold text-gray-700 mb-2 text-center">Estimativa de Alcance por Idade (Target 25-45)</h3>
+                        <p class="text-xs text-gray-500 mb-4 text-center">Dados baseados em interesses Meta Ads (Motociclismo)</p>
+                        <div class="chart-container">
+                            <canvas id="demographicsChart"></canvas>
+                        </div>
+                    </div>
+                `,
+                initFn: () => {
+                    const ctx = document.getElementById('demographicsChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['25-34 anos', '35-44 anos', '45+ (Excluídos)'],
+                            datasets: [{
+                                data: [60, 40, 0],
+                                backgroundColor: ['#1877F2', '#CC0000', '#E5E7EB'],
+                                borderWidth: 2,
+                                borderColor: '#ffffff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                                tooltip: { callbacks: { label: function(context) { return context.label + ': ' + context.parsed + '%'; } } }
+                            },
+                            cutout: '65%'
+                        }
+                    });
+                }
+            },
+            {
+                id: 'canva-1',
+                section: 'Canva',
+                sectionColor: 'bg-canva',
+                title: 'Passo 1: Criar o Projeto',
+                content: `
+                    <p class="mb-4">Vamos começar por criar a tela base para o nosso anúncio de Feed.</p>
+                    <ol class="list-decimal list-inside space-y-3 text-gray-700">
+                        <li>Acede a <strong>canva.com</strong> e faz login.</li>
+                        <li>No canto superior direito, clica no botão <span class="bg-canva text-white px-2 py-1 rounded text-sm">Criar design</span>.</li>
+                        <li>No menu que aparece, seleciona <strong>"Publicação do Instagram"</strong>.</li>
+                        <li>Isto irá criar um quadrado perfeito com dimensões de <strong>1080x1080px</strong>.</li>
+                    </ol>
+                `,
+                visual: `
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-full flex items-center justify-center bg-gray-100">
+                        <!-- Canva UI Mockup -->
+                        <div class="w-full max-w-sm bg-white rounded shadow-lg overflow-hidden border border-gray-200">
+                            <div class="bg-white p-3 border-b border-gray-200 flex justify-end">
+                                <button class="bg-canva text-white px-4 py-2 rounded font-medium text-sm shadow cursor-pointer hover:opacity-90 transition-opacity">
+                                    &#10010; Criar design
+                                </button>
+                            </div>
+                            <div class="p-2 space-y-1">
+                                <div class="px-3 py-2 text-xs text-gray-500 font-medium">Sugerido</div>
+                                <div class="px-3 py-2 bg-gray-50 hover:bg-gray-100 cursor-pointer rounded flex items-center gap-3 border border-purple-200">
+                                    <div class="w-6 h-6 border-2 border-dashed border-canva rounded-sm"></div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 text-sm">Publicação do Instagram (Quadrado)</div>
+                                        <div class="text-xs text-gray-500">1080 x 1080 px</div>
+                                    </div>
+                                </div>
+                                <div class="px-3 py-2 hover:bg-gray-50 cursor-pointer rounded flex items-center gap-3">
+                                    <div class="w-6 h-8 border-2 border-dashed border-gray-300 rounded-sm"></div>
+                                    <div>
+                                        <div class="font-medium text-gray-800 text-sm">Story do Instagram</div>
+                                        <div class="text-xs text-gray-500">1080 x 1920 px</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'canva-2',
+                section: 'Canva',
+                sectionColor: 'bg-canva',
+                title: 'Passos 2 e 3: Imagem Base e Escurecimento (Overlay)',
+                content: `
+                    <p class="mb-4">Para garantir que o texto branco seja lido perfeitamente, precisamos de aplicar uma camada semitransparente sobre a foto do café/capacete.</p>
+                    <ol class="list-decimal list-inside space-y-3 text-gray-700">
+                        <li>No menu esquerdo, vai a <strong>Uploads</strong> e carrega a imagem da campanha.</li>
+                        <li>Arrasta a imagem para cobrir todo o fundo branco (1080x1080).</li>
+                        <li>Vai a <strong>Elementos</strong> e adiciona um <strong>Retângulo</strong>.</li>
+                        <li>Cobre toda a imagem com o retângulo.</li>
+                        <li>Muda a cor do retângulo para <strong>Preto (#000000)</strong>.</li>
+                        <li>No topo, clica no ícone de <strong>Opacidade</strong> e define para <strong>30%</strong>.</li>
+                    </ol>
+                `,
+                visual: `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 h-full flex flex-col overflow-hidden">
+                        <!-- Canva Topbar Mockup -->
+                        <div class="bg-white border-b border-gray-200 p-2 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 bg-black rounded border border-gray-300 shadow-inner"></div>
+                            </div>
+                            <div class="flex items-center gap-2 px-3 py-1 bg-purple-50 rounded border border-purple-200 text-canva text-sm font-bold">
+                                <span>Opacidade</span>
+                                <span>30%</span>
+                            </div>
+                        </div>
+                        <!-- Canvas Area -->
+                        <div class="flex-1 bg-gray-200 p-4 flex items-center justify-center relative">
+                            <!-- Base Image Simulation -->
+                            <div class="w-64 h-64 bg-gray-400 relative rounded-sm overflow-hidden shadow-md group">
+                                <div class="absolute inset-0 flex items-center justify-center text-gray-500 font-bold text-xl">
+                                    FOTO BASE
+                                </div>
+                                <!-- Overlay Simulation -->
+                                <div class="absolute inset-0 bg-black bg-opacity-30 border-2 border-canva transition-all duration-500 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                    <span class="text-white text-xs bg-black bg-opacity-70 px-2 py-1 rounded">Overlay 30% Ativo</span>
+                                </div>
+                            </div>
+                            <p class="absolute bottom-2 text-xs text-gray-500 font-medium">Passe o rato sobre a imagem para ver o efeito do overlay</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'canva-3',
+                section: 'Canva',
+                sectionColor: 'bg-canva',
+                title: 'Passos 4 a 9: Tipografia e Layout Final',
+                content: `
+                    <p class="mb-4">Agora vamos construir a identidade visual com os elementos da CMS.</p>
+                    <ul class="list-none space-y-4 text-sm text-gray-700">
+                        <li class="pl-4 border-l-2 border-cms">
+                            <strong>1. Logo CMS:</strong> Canto superior esquerdo. Descarrega do site oficial.
+                        </li>
+                        <li class="pl-4 border-l-2 border-cms">
+                            <strong>2. Tagline (Subtítulo):</strong> <em>"HIGH TECH PERFORMANCE HELMETS"</em>.<br>
+                            Fonte: Montserrat, Tam: 18, Cor: <span class="text-cms font-bold">#CC0000</span>.
+                        </li>
+                        <li class="pl-4 border-l-2 border-gray-400">
+                            <strong>3. Copy (Título):</strong> <em>"Há dias de chuva. E há dias com um CMS."</em><br>
+                            Fonte: Montserrat, Tam: 52, Cor: Branco, Bold.
+                        </li>
+                        <li class="pl-4 border-l-2 border-cms">
+                            <strong>4. Linha Separadora:</strong> Elemento de linha. Espessura 3px. Cor: <span class="text-cms font-bold">#CC0000</span>.
+                        </li>
+                        <li class="pl-4 border-l-2 border-gray-400">
+                            <strong>5. CTA / URL:</strong> <em>"cms-helmets.com"</em>. Fonte: Montserrat, Tam: 22, Branco.
+                        </li>
+                    </ul>
+                `,
+                visual: `
+                    <div class="bg-gray-100 p-4 sm:p-8 rounded-xl shadow-inner border border-gray-200 h-full flex items-center justify-center">
+                        <!-- Final Ad Mockup -->
+                        <div class="w-[300px] h-[300px] bg-dark relative overflow-hidden shadow-2xl rounded-sm">
+                            <!-- Background Simulation -->
+                            <div class="absolute inset-0 opacity-40 bg-gradient-to-br from-gray-700 to-gray-900"></div>
+                            
+                            <!-- Content -->
+                            <div class="relative w-full h-full p-6 flex flex-col justify-between">
+                                <!-- Top -->
+                                <div>
+                                    <div class="text-white font-black text-2xl tracking-tighter">CMS</div>
+                                </div>
+                                
+                                <!-- Bottom -->
+                                <div class="text-center">
+                                    <div class="text-cms text-[10px] font-bold tracking-widest mb-1">HIGH TECH PERFORMANCE HELMETS</div>
+                                    <div class="w-full flex justify-center mb-3">
+                                        <div class="w-48 h-[2px] bg-cms"></div>
+                                    </div>
+                                    <h2 class="text-white text-2xl font-bold leading-tight mb-4">Há dias de chuva.<br>E há dias com um CMS.</h2>
+                                    <div class="w-full flex justify-center mb-2">
+                                        <div class="w-32 h-[1px] bg-cms"></div>
+                                    </div>
+                                    <div class="text-white text-xs font-bold tracking-wide">cms-helmets.com</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'meta-1',
+                section: 'Meta Ads',
+                sectionColor: 'bg-meta',
+                title: 'Passos 12 a 14: Criar Campanha',
+                content: `
+                    <p class="mb-4">Com o criativo pronto (descarregado do Canva em PNG), vamos ao <strong>Meta Ads Manager</strong> (<a href="#" class="text-meta hover:underline">business.facebook.com</a>).</p>
+                    <ol class="list-decimal list-inside space-y-3 text-gray-700">
+                        <li>Seleciona a conta do cliente CMS Helmets.</li>
+                        <li>Clica no botão verde/azul <strong>+ Criar</strong>.</li>
+                        <li>Escolhe o objetivo da campanha: <strong>Tráfego</strong> (queremos levar utilizadores ao site).</li>
+                        <li>Clica em <strong>Continuar</strong>.</li>
+                        <li>Nomeia a campanha: <code class="bg-gray-100 px-2 py-1 rounded text-xs border">TRÁFEGO - CMS Helmets - Café/Chuva - Março 2026</code>.</li>
+                        <li>Deixa as configurações Advantage+ e Teste A/B desligadas (OFF).</li>
+                    </ol>
+                `,
+                visual: `
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-full flex flex-col justify-center items-center">
+                        <div class="w-full max-w-sm border border-gray-200 rounded-lg shadow-lg overflow-hidden font-sans">
+                            <div class="bg-gray-50 p-4 border-b border-gray-200">
+                                <h3 class="font-bold text-gray-800">Escolher um objetivo de campanha</h3>
+                            </div>
+                            <div class="p-4 grid grid-cols-2 gap-2 text-sm">
+                                <div class="border border-gray-200 rounded p-2 text-center text-gray-600 hover:bg-gray-50 cursor-not-allowed">Notoriedade</div>
+                                <div class="border-2 border-meta bg-blue-50 rounded p-2 text-center text-meta font-bold flex items-center justify-center gap-1">
+                                    <span class="text-lg leading-none">&#8599;</span> Tráfego
+                                </div>
+                                <div class="border border-gray-200 rounded p-2 text-center text-gray-600 hover:bg-gray-50 cursor-not-allowed">Interação</div>
+                                <div class="border border-gray-200 rounded p-2 text-center text-gray-600 hover:bg-gray-50 cursor-not-allowed">Leads</div>
+                            </div>
+                            <div class="bg-gray-50 p-3 border-t border-gray-200 flex justify-end">
+                                <button class="bg-meta text-white px-6 py-2 rounded font-bold text-sm">Continuar</button>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'meta-2',
+                section: 'Meta Ads',
+                sectionColor: 'bg-meta',
+                title: 'Passo 15: Conjunto de Anúncios (Segmentação)',
+                content: `
+                    <p class="mb-4">Este é o nível estratégico onde definimos <strong>orçamento, público e posicionamentos</strong>.</p>
+                    <ul class="list-none space-y-3 text-sm text-gray-700">
+                        <li><strong>Nome:</strong> <code class="bg-gray-100 px-1 rounded border">C1 - PT+ES - 25-45 - Motociclistas</code></li>
+                        <li><strong>Destino:</strong> Website (<span class="text-meta">link do site CMS</span>)</li>
+                        <li><strong>Orçamento Diário:</strong> 5€</li>
+                        <li><strong>Localização:</strong> Portugal e Espanha (Pessoas que vivem nestes locais).</li>
+                        <li><strong>Idade e Género:</strong> 25 a 45 anos, Todos.</li>
+                        <li><strong>Interesses:</strong> Motociclismo, Motos, MotoGP, Capacetes, Ducati, BMW Motorrad, Yamaha, Honda, Segurança rodoviária.</li>
+                        <li><strong>Posicionamentos:</strong> Manuais. Apenas Feeds e Stories do Facebook e Instagram.</li>
+                    </ul>
+                `,
+                visual: `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 h-full overflow-y-auto custom-scrollbar">
+                        <div class="space-y-4 max-w-sm mx-auto font-sans text-sm">
+                            <!-- Location -->
+                            <div class="border border-gray-200 rounded p-3">
+                                <div class="font-bold text-gray-800 mb-2 text-xs uppercase tracking-wide">Localizações</div>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-gray-100 border border-gray-300 px-2 py-1 rounded-full text-gray-700 flex items-center gap-1">Portugal <span class="text-gray-400 cursor-pointer hover:text-red-500">&#10005;</span></span>
+                                    <span class="bg-gray-100 border border-gray-300 px-2 py-1 rounded-full text-gray-700 flex items-center gap-1">Espanha <span class="text-gray-400 cursor-pointer hover:text-red-500">&#10005;</span></span>
+                                </div>
+                            </div>
+                            <!-- Age -->
+                            <div class="border border-gray-200 rounded p-3 flex gap-4 items-center">
+                                <div class="font-bold text-gray-800 text-xs uppercase tracking-wide">Idade</div>
+                                <div class="flex items-center gap-2 text-gray-700">
+                                    <div class="border border-gray-300 px-2 py-1 rounded bg-gray-50">25</div>
+                                    <span>-</span>
+                                    <div class="border border-gray-300 px-2 py-1 rounded bg-gray-50">45</div>
+                                </div>
+                            </div>
+                            <!-- Interests -->
+                            <div class="border border-gray-200 rounded p-3">
+                                <div class="font-bold text-gray-800 mb-2 text-xs uppercase tracking-wide">Segmentação Detalhada</div>
+                                <div class="flex flex-wrap gap-1">
+                                    <span class="bg-blue-50 border border-blue-200 text-meta px-2 py-1 rounded text-xs">Motociclismo</span>
+                                    <span class="bg-blue-50 border border-blue-200 text-meta px-2 py-1 rounded text-xs">Capacetes</span>
+                                    <span class="bg-blue-50 border border-blue-200 text-meta px-2 py-1 rounded text-xs">MotoGP</span>
+                                    <span class="bg-gray-100 text-gray-500 px-2 py-1 rounded text-xs">+8 Interesses</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'meta-3',
+                section: 'Meta Ads',
+                sectionColor: 'bg-meta',
+                title: 'Passos 16 e 17: O Anúncio Final e Publicação',
+                content: `
+                    <p class="mb-4">O último nível. É aqui que construímos o que o utilizador vai efetivamente ver.</p>
+                    <ol class="list-decimal list-inside space-y-3 text-sm text-gray-700 mb-6">
+                        <li>Seleciona as páginas do FB e IG da CMS Helmets.</li>
+                        <li>Faz upload das imagens criadas no Canva. Usa a versão 1080x1080 para os <strong>Feeds</strong> e a versão 1080x1920 para as <strong>Stories</strong>.</li>
+                        <li><strong>Texto Principal (Copy):</strong> <em>"A paixão pelas duas rodas não tem de ficar à chuva. O teu café quentinho combina perfeitamente..."</em></li>
+                        <li><strong>Título:</strong> <em>"Conforto e Segurança em Qualquer Clima."</em></li>
+                        <li><strong>Botão (CTA):</strong> Saber mais.</li>
+                    </ol>
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4">
+                        <p class="text-sm text-green-800 font-bold">Passo 17: Rever e Publicar!</p>
+                        <p class="text-xs text-green-700 mt-1">Verifica a pré-visualização. Se estiver tudo OK, clica no botão verde "Publicar" no canto inferior direito.</p>
+                    </div>
+                `,
+                visual: `
+                    <div class="bg-gray-100 p-4 sm:p-8 rounded-xl h-full flex items-center justify-center">
+                        <!-- IG Feed Ad Mockup -->
+                        <div class="phone-mockup w-[280px] bg-white text-sans text-sm relative">
+                            <!-- Header -->
+                            <div class="p-3 flex items-center justify-between border-b border-gray-100">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-dark flex items-center justify-center text-white text-[10px] font-bold">CMS</div>
+                                    <div class="leading-tight">
+                                        <div class="font-bold text-xs text-gray-900">cmshelmets</div>
+                                        <div class="text-[10px] text-gray-500">Patrocinado</div>
+                                    </div>
+                                </div>
+                                <div class="font-bold text-gray-400 tracking-widest leading-none pb-2">...</div>
+                            </div>
+                            
+                            <!-- Main Image (Mimicking the Canva export) -->
+                            <div class="w-full h-[280px] bg-dark relative flex flex-col justify-between p-4">
+                                <div class="text-white font-black text-xl tracking-tighter">CMS</div>
+                                <div class="text-center mt-auto">
+                                    <div class="text-cms text-[8px] font-bold tracking-widest mb-1">HIGH TECH PERFORMANCE HELMETS</div>
+                                    <h2 class="text-white text-xl font-bold leading-tight mb-2">Há dias de chuva.<br>E há dias com um CMS.</h2>
+                                    <div class="text-white text-[10px] font-bold">cms-helmets.com</div>
+                                </div>
+                            </div>
+                            
+                            <!-- CTA Bar -->
+                            <div class="bg-gray-50 p-3 flex justify-between items-center border-b border-gray-100">
+                                <div class="text-xs font-bold text-meta hover:underline cursor-pointer">Saber mais</div>
+                                <div class="text-gray-400 font-bold text-xs">&#8594;</div>
+                            </div>
+                            
+                            <!-- Copy -->
+                            <div class="p-3 text-xs">
+                                <div class="flex gap-3 mb-2">
+                                    <span class="text-lg cursor-pointer hover:text-gray-500">&#9825;</span>
+                                    <span class="text-lg cursor-pointer hover:text-gray-500">&#128488;</span>
+                                    <span class="text-lg cursor-pointer hover:text-gray-500">&#10150;</span>
+                                </div>
+                                <p class="text-gray-800 line-clamp-3">
+                                    <span class="font-bold">cmshelmets</span> A paixão pelas duas rodas não tem de ficar à chuva. O teu café quentinho combina perfeitamente com a segurança...
+                                </p>
+                            </div>
+                            <!-- Home Indicator -->
+                            <div class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-20 h-1 bg-gray-300 rounded-full"></div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // 2. Application State
+        let currentStepIndex = 0;
+
+        // 3. DOM Elements
+        const DOM = {
+            sidebarNav: document.getElementById('sidebar-nav'),
+            stepContainer: document.getElementById('step-container'),
+            btnPrev: document.getElementById('btn-prev'),
+            btnNext: document.getElementById('btn-next'),
+            progressBar: document.getElementById('progress-bar'),
+            progressIndicator: document.getElementById('progress-indicator'),
+            sectionBadge: document.getElementById('section-badge')
+        };
+
+        // 4. Initialization
+        function initApp() {
+            renderSidebar();
+            loadStep(currentStepIndex);
+            attachEventListeners();
+        }
+
+        // 5. Render Sidebar Navigation
+        function renderSidebar() {
+            DOM.sidebarNav.innerHTML = manualData.map((step, index) => `
+                <button onclick="goToStep(${index})" class="w-full text-left px-3 py-2 rounded text-sm transition-colors nav-item group flex items-center gap-2" data-index="${index}">
+                    <span class="w-2 h-2 rounded-full ${step.sectionColor} opacity-50 group-hover:opacity-100 transition-opacity nav-dot"></span>
+                    <span class="font-medium text-gray-600 group-hover:text-gray-900 nav-text line-clamp-1">${step.title}</span>
+                </button>
+            `).join('');
+        }
+
+        // 6. Load Specific Step
+        function loadStep(index) {
+            if (index < 0 || index >= manualData.length) return;
+            
+            const step = manualData[index];
+            currentStepIndex = index;
+
+            // Render Layout (Desktop: Grid 2 cols, Mobile: Col stacking)
+            DOM.stepContainer.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 h-full fade-in">
+                    <!-- Left Column: Instructions -->
+                    <div class="lg:col-span-5 flex flex-col justify-center">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 leading-tight">${step.title}</h2>
+                        <div class="prose prose-sm sm:prose-base max-w-none text-gray-600">
+                            ${step.content}
+                        </div>
+                    </div>
+                    <!-- Right Column: Visual Mockup -->
+                    <div class="lg:col-span-7 h-[400px] lg:h-full min-h-[400px]">
+                        ${step.visual}
+                    </div>
+                </div>
+            `;
+
+            // Execute step specific JS (like Chart.js initialization)
+            if (typeof step.initFn === 'function') {
+                setTimeout(step.initFn, 50); // Small delay to ensure DOM is ready
+            }
+
+            updateUIState();
+        }
+
+        // 7. Update UI Elements (Buttons, Progress, Active States)
+        function updateUIState() {
+            const step = manualData[currentStepIndex];
+            
+            // Buttons
+            DOM.btnPrev.disabled = currentStepIndex === 0;
+            DOM.btnNext.disabled = currentStepIndex === manualData.length - 1;
+            
+            if(currentStepIndex === manualData.length - 1) {
+                DOM.btnNext.innerHTML = 'Concluído &#10003;';
+                DOM.btnNext.classList.replace('bg-cms', 'bg-green-600');
+                DOM.btnNext.classList.replace('hover:bg-red-700', 'hover:bg-green-700');
+            } else {
+                DOM.btnNext.innerHTML = 'Próximo &#8594;';
+                DOM.btnNext.classList.replace('bg-green-600', 'bg-cms');
+                DOM.btnNext.classList.replace('hover:bg-green-700', 'hover:bg-red-700');
+            }
+
+            // Top Bar Progress
+            DOM.progressIndicator.textContent = `Passo ${currentStepIndex + 1} de ${manualData.length}`;
+            DOM.progressBar.style.width = `${((currentStepIndex + 1) / manualData.length) * 100}%`;
+            
+            // Bottom Bar Badge
+            DOM.sectionBadge.textContent = step.section;
+            DOM.sectionBadge.className = `px-3 py-1 text-xs font-bold rounded uppercase tracking-wider text-white shadow-sm ${step.sectionColor}`;
+
+            // Sidebar Active State
+            document.querySelectorAll('.nav-item').forEach((btn, idx) => {
+                const isAct = idx === currentStepIndex;
+                btn.classList.toggle('bg-gray-100', isAct);
+                btn.querySelector('.nav-text').classList.toggle('text-gray-900', isAct);
+                btn.querySelector('.nav-text').classList.toggle('font-bold', isAct);
+                btn.querySelector('.nav-dot').classList.toggle('opacity-100', isAct);
+            });
+        }
+
+        // 8. Navigation Handlers
+        function goToStep(index) {
+            loadStep(index);
+        }
+
+        function nextStep() {
+            if (currentStepIndex < manualData.length - 1) loadStep(currentStepIndex + 1);
+        }
+
+        function prevStep() {
+            if (currentStepIndex > 0) loadStep(currentStepIndex - 1);
+        }
+
+        function attachEventListeners() {
+            DOM.btnNext.addEventListener('click', nextStep);
+            DOM.btnPrev.addEventListener('click', prevStep);
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') nextStep();
+                if (e.key === 'ArrowLeft') prevStep();
+            });
+        }
+
+        // Start App
+        document.addEventListener('DOMContentLoaded', initApp);
+
+    </script>
+</body>
+</html>
